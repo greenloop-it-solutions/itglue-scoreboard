@@ -1,0 +1,33 @@
+# ---- credentials: never commit a token, even by accident ----
+.env
+.env.*
+*.pem
+*.key
+secrets.json
+token.txt
+*.jwt
+
+# ---- exported data (may contain real member names / activity) ----
+itglue-scoreboard-*.csv
+*.local.html
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- editors ----
+.vscode/
+.idea/
+*.swp
+*~
+
+# ---- tooling, if any is ever added ----
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.cache/
+
+# ---- scratch ----
+tmp/
+scratch/

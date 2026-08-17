@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT Glue Activity Scoreboard</title>
+<style>
+/* ---------- tokens ---------- */
+:root{
+  color-scheme: light;
+  --bg:#f4f3f0;
+  --surface-1:#ffffff;
+  --surface-2:#fbfaf8;
+  --text-primary:#0b0b0b;
+  --text-secondary:#52514e;
+  --text-muted:#8a8880;
+  --border:#e3e1dc;
+  --grid:#ecebe6;
+  --accent:#2a78d6;
+  --accent-soft:#e7f0fc;
+  --series-1:#2a78d6;
+  --good:#0ca30c;
+  --critical:#d03b3b;
+  --shadow:0 1px 2px rgba(11,11,11,.05), 0 4px 12px rgba(11,11,11,.04);
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --bg:#111110;
+    --surface-1:#1a1a19;
+    --surface-2:#212120;
+    --text-primary:#ffffff;
+    --text-secondary:#c3c2b7;
+    --text-muted:#8b8a80;
+    --border:#33322f;
+    --grid:#2a2a27;
+    --accent:#3987e5;
+    --accent-soft:#16283f;
+    --series-1:#3987e5;
+    --good:#0ca30c;
+    --critical:#d03b3b;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#111110;
+  --surface-1:#1a1a19;
+  --surface-2:#212120;
+  --text-primary:#ffffff;
+  --text-secondary:#c3c2b7;
+  --text-muted:#8b8a80;
+  --border:#33322f;
+  --grid:#2a2a27;
+  --accent:#3987e5;
+  --accent-soft:#16283f;
+  --series-1:#3987e5;
+  --good:#0ca30c;
+  --critical:#d03b3b;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.25);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--text-primary);
+  font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 20px 64px}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+a{color:var(--accent)}
+
+/* ---------- header ---------- */
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;flex:none}
+.title-block h1{font-size:19px}
+.title-block p{margin:1px 0 0;color:var(--text-muted);font-size:12.5px}
+.spacer{flex:1}
+
+/* ---------- generic controls ---------- */
+button,select,input{font:inherit;color:inherit}
+.btn{
+  background:var(--surface-1);border:1px solid var(--border);border-radius:8px;
+  padding:7px 12px;cursor:pointer;transition:background .12s,border-color .12s;white-space:nowrap;
+}
+.btn:hover{background:var(--surface-2);border-color:var(--text-muted)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:4px 9px;font-size:12.5px;border-radius:7px}
+select,input[type=text],input[type=date],input[type=password],input[type=search]{
+  background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:7px 10px;min-width:0;
+}
+select:focus,input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+label{font-size:12px;color:var(--text-secondary);font-weight:500}
+
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* ---------- auth ---------- */
+#auth{padding:16px 18px;margin-bottom:16px}
+#auth .row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+#auth .field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:280px}
+.note{font-size:12px;color:var(--text-muted);margin-top:9px;display:flex;align-items:center;gap:6px}
+.note strong{color:var(--text-secondary);font-weight:600}
+details.help{margin-top:10px;font-size:12.5px;color:var(--text-secondary)}
+details.help summary{cursor:pointer;color:var(--accent);font-size:12.5px}
+details.help ol{margin:8px 0 0;padding-left:20px;line-height:1.75}
+code{background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--text-muted);flex:none}
+.dot.on{background:var(--good)}
+.dot.off{background:var(--critical)}
+
+/* ---------- filter bar ---------- */
+#filters{padding:14px 16px;margin-bottom:16px;display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+.fgroup{display:flex;flex-direction:column;gap:6px}
+.fgroup.right{margin-left:auto}
+.fgroup .ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface-1)}
+.seg button{border:0;background:transparent;padding:6px 11px;cursor:pointer;font-size:12.5px;color:var(--text-secondary);border-right:1px solid var(--border)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.chk{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1);cursor:pointer;font-size:12.5px;user-select:none}
+.chk[data-on=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.chk input{margin:0;accent-color:var(--accent)}
+
+/* ---------- status ---------- */
+#status{display:none;margin-bottom:16px;padding:12px 16px;font-size:13px}
+#status.show{display:block}
+#status.error{border-color:var(--critical);color:var(--critical)}
+.progress{height:3px;background:var(--grid);border-radius:2px;overflow:hidden;margin-top:9px}
+.progress span{display:block;height:100%;background:var(--accent);border-radius:2px;transition:width .25s}
+
+/* ---------- layout ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:16px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- stat tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin-bottom:16px}
+.tile{padding:14px 16px}
+.tile .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);font-weight:600}
+.tile .v{font-size:26px;font-weight:650;letter-spacing:-.02em;margin-top:4px;line-height:1.15}
+.tile .s{font-size:12px;color:var(--text-secondary);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- panels ---------- */
+.panel{padding:16px 18px;margin-bottom:16px}
+.panel-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.panel-head h2{font-size:15px}
+.panel-head .sub{font-size:12px;color:var(--text-muted);flex:1;min-width:160px}
+
+/* ---------- leaderboard ---------- */
+#boardBody{overflow-x:auto}
+table.board{width:100%;border-collapse:collapse;min-width:520px}
+table.board th{
+  text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);
+  font-weight:600;padding:0 8px 8px;border-bottom:1px solid var(--border);white-space:nowrap;
+}
+table.board th.l{text-align:left}
+table.board th.sortable{cursor:pointer;user-select:none}
+table.board th.sortable:hover{color:var(--text-primary)}
+table.board th .arrow{opacity:.55;font-size:9px}
+table.board td{padding:8px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+table.board tr:last-child td{border-bottom:0}
+table.board tbody tr:hover td{background:var(--surface-2)}
+table.board td.rank{width:34px;text-align:center;color:var(--text-muted);font-size:12.5px;font-weight:600}
+table.board td.who{text-align:left;min-width:190px}
+.who-name{font-weight:600;display:flex;align-items:center;gap:8px}
+.who-mail{color:var(--text-muted);font-size:11.5px;margin-top:1px;padding-left:32px}
+.avatar{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:10.5px;font-weight:700;flex:none}
+td.barcell{width:30%;min-width:132px}
+/* the bar sizes against the rail, never against the cell the value label also sits in,
+   so a full-length bar cannot push the number past the card edge */
+.bar-track{display:flex;align-items:center;gap:9px}
+.rail{flex:1;min-width:0}
+.bar{height:9px;border-radius:0 4px 4px 0;background:var(--series-1);min-width:2px}
+.bar-val{flex:none;min-width:46px;text-align:right;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.num{color:var(--text-secondary)}
+td.num.zero{color:var(--text-muted);opacity:.5}
+
+/* ---------- small multiples ---------- */
+.multiples{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.mchart{border:1px solid var(--border);border-radius:9px;padding:11px 12px 8px;background:var(--surface-2)}
+.mchart .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.mchart .mt{font-size:12px;font-weight:600;color:var(--text-secondary)}
+.mchart .mv{font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.mchart.wide{grid-column:1/-1;background:var(--surface-1)}
+.mchart svg{display:block;width:100%}
+.mchart text{fill:var(--text-muted);font-size:10px;font-family:inherit}
+.mchart .gridline{stroke:var(--grid);stroke-width:1}
+.mchart .zeroline{stroke:var(--border);stroke-width:1}
+.mchart .hitbox{fill:transparent;cursor:crosshair}
+.mchart .hitbox:hover{fill:var(--text-muted);fill-opacity:.1}
+
+/* ---------- members ---------- */
+#members{padding:14px}
+#members .mhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+#members h2{font-size:14px}
+#members .list{max-height:470px;overflow-y:auto;margin:0 -6px;padding:0 6px}
+.mrow{display:flex;align-items:center;gap:9px;padding:6px 7px;border-radius:7px;cursor:pointer}
+.mrow:hover{background:var(--surface-2)}
+.mrow input{margin:0;accent-color:var(--accent);flex:none}
+.mrow .mn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.mrow .mn small{display:block;color:var(--text-muted);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.mrow .msc{font-size:11.5px;color:var(--text-muted);font-variant-numeric:tabular-nums;flex:none}
+.mrow[data-on=false] .mn{color:var(--text-muted);opacity:.6}
+
+/* ---------- tooltip ---------- */
+#tip{
+  position:fixed;z-index:50;pointer-events:none;opacity:0;transition:opacity .1s;
+  background:var(--surface-1);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);
+  padding:8px 11px;font-size:12px;max-width:250px;
+}
+#tip.show{opacity:1}
+#tip .tt{font-weight:650;margin-bottom:3px}
+#tip .tr{display:flex;justify-content:space-between;gap:14px;color:var(--text-secondary)}
+#tip .tr b{color:var(--text-primary);font-variant-numeric:tabular-nums}
+
+/* ---------- settings dialog ---------- */
+dialog#settings{
+  border:1px solid var(--border);border-radius:12px;background:var(--surface-1);color:var(--text-primary);
+  padding:0;max-width:430px;width:calc(100% - 32px);box-shadow:0 14px 44px rgba(0,0,0,.24);
+}
+dialog#settings::backdrop{background:rgba(11,11,11,.5)}
+#settings .dlg{padding:18px 20px 16px}
+#settings h2{font-size:16px;margin-bottom:5px}
+#settings .lead{font-size:12.5px;color:var(--text-secondary);margin:0 0 15px;line-height:1.55}
+.wgrid{display:grid;grid-template-columns:1fr auto;gap:10px 12px;align-items:center}
+.wgrid label{font-size:13px;color:var(--text-primary);font-weight:500}
+.wgrid label small{display:block;color:var(--text-muted);font-size:11px;font-weight:400}
+.wgrid input{width:92px;text-align:right;font-variant-numeric:tabular-nums}
+#wPreview{
+  margin-top:15px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:8px;font-size:12px;color:var(--text-secondary);line-height:1.65;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word;
+}
+#settings menu{display:flex;gap:8px;align-items:center;margin:16px 0 0;padding:0}
+#settings menu .spacer{flex:1}
+.empty{padding:36px 10px;text-align:center;color:var(--text-muted);font-size:13px}
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--border);color:var(--text-muted);font-size:11.5px;display:flex;gap:14px;flex-wrap:wrap}
+.hide{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="logo">IT</div>
+  <div class="title-block">
+    <h1>IT Glue Activity Scoreboard</h1>
+    <p>User metrics &middot; created / viewed / edited / deleted</p>
+  </div>
+  <div class="spacer"></div>
+  <span class="pill" id="tokenPill"><span class="dot off" id="tokenDot"></span><span id="tokenPillText">No token</span></span>
+  <div class="seg" id="themeSeg" role="group" aria-label="Theme">
+    <button data-theme-val="auto" aria-pressed="true">Auto</button>
+    <button data-theme-val="light" aria-pressed="false">Light</button>
+    <button data-theme-val="dark" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<section class="card" id="auth">
+  <div class="row">
+    <div class="field">
+      <label for="token">IT Glue token &mdash; browser JWT or API key</label>
+      <input type="password" id="token" placeholder="Paste JWT (eyJ...) or API key (ITG....)" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="fgroup">
+      <label for="region">Region</label>
+      <select id="region">
+        <option value="us">US &mdash; api.itglue.com</option>
+        <option value="eu">EU &mdash; api.eu.itglue.com</option>
+        <option value="au">AU &mdash; api.au.itglue.com</option>
+      </select>
+    </div>
+    <button class="btn primary" id="connect">Load data</button>
+    <button class="btn" id="forget" title="Clear the token from memory">Forget token</button>
+  </div>
+  <div class="note"><span class="dot on"></span><strong>Nothing secret is stored.</strong>&nbsp;The token lives in this tab&rsquo;s memory only &mdash; never localStorage, never the URL. Reloading the page clears it. Filters and member selections do persist.</div>
+  <details class="help">
+    <summary>How do I get a browser JWT?</summary>
+    <ol>
+      <li>Sign in to IT Glue in your browser.</li>
+      <li>Open DevTools &rarr; <strong>Network</strong> tab.</li>
+      <li>Click any request to <code>itg-api-*.itglue.com</code>.</li>
+      <li>Copy the <code>Authorization: Bearer &lt;token&gt;</code> request header &mdash; the <code>&lt;token&gt;</code> part is your JWT.</li>
+    </ol>
+    <p style="margin:9px 0 0">JWTs expire after roughly 2 hours; paste a fresh one when calls start failing. An account API key (<code>ITG.xxx</code>) works too and never expires &mdash; it is sent as <code>x-api-key</code> instead of <code>Authorization</code>.</p>
+  </details>
+</section>
+
+<section class="card" id="status"><div id="statusText"></div><div class="progress hide" id="progressWrap"><span id="progressBar" style="width:0%"></span></div></section>
+
+<section class="card" id="filters">
+  <div class="fgroup">
+    <label>Date range (UTC)</label>
+    <div class="ctl">
+      <div class="seg" id="presetSeg" role="group" aria-label="Date preset">
+        <button data-days="7" aria-pressed="false">7d</button>
+        <button data-days="30" aria-pressed="true">30d</button>
+        <button data-days="90" aria-pressed="false">90d</button>
+      </div>
+      <input type="date" id="startDate"><span style="color:var(--text-muted)">&rarr;</span><input type="date" id="endDate">
+    </div>
+  </div>
+  <div class="fgroup">
+    <label for="resourceType">Resource type</label>
+    <div class="ctl"><select id="resourceType" style="min-width:190px"><option value="__all__">All resource types</option></select></div>
+  </div>
+  <div class="fgroup">
+    <label for="domain">Email domain</label>
+    <div class="ctl"><select id="domain" style="min-width:180px"><option value="__all__">All domains</option></select></div>
+  </div>
+  <div class="fgroup">
+    <label>Actions counted</label>
+    <div class="ctl" id="actionChecks"></div>
+  </div>
+  <div class="fgroup">
+    <label>Score</label>
+    <div class="ctl">
+      <div class="seg" id="scoringSeg" role="group" aria-label="Scoring mode">
+        <button data-scoring="count" aria-pressed="true" title="Score = sum of the selected action counts">Raw count</button>
+        <button data-scoring="weighted" aria-pressed="false" id="weightedBtn">Weighted</button>
+      </div>
+      <button class="btn sm" id="openSettings" title="Adjust the score weights">&#9881; Weights</button>
+    </div>
+  </div>
+  <div class="fgroup right">
+    <div class="ctl">
+      <button class="btn" id="refresh" title="Re-fetch from the IT Glue API">Refresh</button>
+      <button class="btn" id="exportCsv">Export CSV</button>
+    </div>
+  </div>
+</section>
+
+<div class="tiles hide" id="tiles"></div>
+
+<div class="grid">
+  <div>
+    <section class="card panel" id="boardPanel">
+      <div class="panel-head">
+        <h2>Leaderboard</h2>
+        <span class="sub" id="boardSub"></span>
+      </div>
+      <div id="boardBody"><div class="empty">Paste a token and choose <strong>Load data</strong> to build the scoreboard.</div></div>
+    </section>
+
+    <section class="card panel hide" id="trendPanel">
+      <div class="panel-head">
+        <h2>Daily activity</h2>
+        <span class="sub">Each panel keeps its own scale &mdash; views outnumber edits by an order of magnitude, so a shared axis would flatten everything else.</span>
+      </div>
+      <div class="multiples" id="multiples"></div>
+    </section>
+  </div>
+
+  <aside class="card" id="members">
+    <div class="mhead">
+      <h2>Members</h2>
+      <span class="spacer"></span>
+      <button class="btn sm" id="memAll">All</button>
+      <button class="btn sm" id="memNone">None</button>
+    </div>
+    <input type="search" id="memSearch" placeholder="Filter members..." style="width:100%;margin-bottom:9px">
+    <div class="list" id="memList"><div class="empty" style="padding:18px 6px">No members loaded yet.</div></div>
+  </aside>
+</div>
+
+<footer>
+  <span>Source: <code>GET /user_metrics</code> + <code>GET /users</code> on the IT Glue REST API.</span>
+  <span>Ranges are split into 7-day windows &mdash; the API rejects longer ones.</span>
+  <span>All dates are UTC.</span>
+</footer>
+</div>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog" class="dlg">
+    <h2 id="settingsTitle">Score weighting</h2>
+    <p class="lead">Points awarded per action when <strong>Weighted</strong> scoring is on. Only the actions you have ticked in <strong>Actions counted</strong> contribute. Negative values are allowed if you want an action to cost points.</p>
+    <div class="wgrid" id="wgrid"></div>
+    <div id="wPreview"></div>
+    <menu>
+      <button type="button" class="btn sm" id="wReset">Reset to IT Glue defaults</button>
+      <span class="spacer"></span>
+      <button type="submit" class="btn" value="cancel">Cancel</button>
+      <button type="submit" class="btn primary" value="apply">Apply</button>
+    </menu>
+  </form>
+</dialog>
+
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================ constants ============================ */
+const REGIONS = {us:'https://api.itglue.com', eu:'https://api.eu.itglue.com', au:'https://api.au.itglue.com'};
+const ACTIONS = ['created','viewed','edited','deleted'];
+const LABEL   = {created:'Created', viewed:'Viewed', edited:'Edited', deleted:'Deleted'};
+/* IT Glue's documented reputation weights (created 10, updated 5, viewed 1); editable in Settings. */
+const DEFAULT_WEIGHTS = {created:10, viewed:1, edited:5, deleted:0};
+const W_MIN = -1000, W_MAX = 1000;
+const STORE_KEY = 'itg-scoreboard-v1';
+const PAGE_SIZE = 1000;
+const CHUNK_DAYS = 7;      /* the API rejects filter[date] ranges longer than a week */
+const CONCURRENCY = 3;     /* stay well under IT Glue's 10 req/sec cap */
+
+/* ============================ state ============================ */
+let TOKEN  = '';           /* in memory only — never persisted */
+let RAW    = [];           /* normalized metric rows */
+let USERS  = new Map();    /* id -> {id,name,email,role} */
+let LOADED = null;         /* {start,end,region} covered by RAW */
+let VIEW   = null;         /* last computed view, used by CSV export */
+let BUSY   = false;
+
+const state = {
+  region:'us', preset:30, start:'', end:'',
+  resourceType:'__all__', domain:'__all__',
+  actions:{created:true, viewed:true, edited:true, deleted:true},
+  scoring:'count', weights:Object.assign({}, DEFAULT_WEIGHTS), sortKey:'score', sortDir:-1,
+  excluded:[], theme:'auto', memSearch:''
+};
+
+/* ============================ tiny helpers ============================ */
+const $  = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = new Intl.NumberFormat();
+const fmt = n => nf.format(Math.round(n));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function isoOf(d){ return d.toISOString().slice(0,10); }
+function todayUTC(){ return isoOf(new Date()); }
+function addDays(ymd, n){ const d = new Date(ymd+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return isoOf(d); }
+function eachDay(a, b){ const out=[]; for(let d=a; d<=b; d=addDays(d,1)) out.push(d); return out; }
+function shortDate(ymd){
+  const d = new Date(ymd+'T00:00:00Z');
+  return d.toLocaleDateString(undefined,{month:'short', day:'numeric', timeZone:'UTC'});
+}
+function longDate(ymd){
+  const d = new Date(ymd+'T00:00:00Z');
+  return d.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric', timeZone:'UTC'});
+}
+function chunkRange(start, end){
+  const out=[]; let s=start;
+  while(s<=end){ let e=addDays(s, CHUNK_DAYS-1); if(e>end) e=end; out.push([s,e]); s=addDays(e,1); }
+  return out;
+}
+function cleanWeight(v, fallback){
+  const n = typeof v === 'string' ? parseFloat(v) : v;
+  if(typeof n !== 'number' || !isFinite(n)) return fallback;
+  return Math.min(W_MAX, Math.max(W_MIN, n));
+}
+function weightsAreDefault(){
+  return ACTIONS.every(function(a){ return state.weights[a] === DEFAULT_WEIGHTS[a]; });
+}
+/* "created x10 · viewed x1" — only the actions actually being counted */
+function weightSummary(){
+  const acts = ACTIONS.filter(function(a){ return state.actions[a]; });
+  if(!acts.length) return 'no actions counted';
+  return acts.map(function(a){ return LABEL[a].toLowerCase() + ' ×' + state.weights[a]; }).join(' · ');
+}
+function domainOf(email){
+  const m = /@([^@\s]+)$/.exec(String(email || '').trim());
+  return m ? m[1].toLowerCase() : '';
+}
+/* Domain narrows the member pool; the per-member checkboxes then refine within it. */
+function inDomain(userId){
+  if(state.domain === '__all__') return true;
+  const u = USERS.get(userId);
+  return !!u && domainOf(u.email) === state.domain;
+}
+function initials(name){
+  const parts = String(name||'?').trim().split(/\s+/).filter(Boolean);
+  if(!parts.length) return '?';
+  return (parts[0][0] + (parts.length>1 ? parts[parts.length-1][0] : '')).toUpperCase();
+}
+function niceCeil(v){
+  if(v <= 5) return 5;
+  const e = Math.pow(10, Math.floor(Math.log10(v)));
+  const f = v / e;
+  const n = f<=1 ? 1 : f<=2 ? 2 : f<=2.5 ? 2.5 : f<=5 ? 5 : 10;
+  return n * e;
+}
+
+/* ============================ persistence (no secrets) ============================ */
+function save(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      region:state.region, preset:state.preset, start:state.start, end:state.end,
+      resourceType:state.resourceType, domain:state.domain, actions:state.actions,
+      scoring:state.scoring, weights:state.weights,
+      sortKey:state.sortKey, sortDir:state.sortDir, excluded:state.excluded, theme:state.theme
+    }));
+  }catch(e){/* private mode / quota — settings just will not persist */}
+}
+function restore(){
+  let saved = {};
+  try{ saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; }catch(e){}
+  Object.assign(state, saved);
+  const a = Object.assign({}, saved.actions);
+  state.actions = {};
+  for(const k of ACTIONS) state.actions[k] = a[k] !== false;
+  const w = Object.assign({}, saved.weights);
+  state.weights = {};
+  for(const k of ACTIONS) state.weights[k] = cleanWeight(w[k], DEFAULT_WEIGHTS[k]);
+  if(!REGIONS[state.region]) state.region = 'us';
+  if(!Array.isArray(state.excluded)) state.excluded = [];
+  state.excluded = state.excluded.map(String);
+  /* A stored preset is re-anchored to today so "last 30 days" stays last 30 days. */
+  if(state.preset > 0){
+    state.end = todayUTC();
+    state.start = addDays(state.end, -(state.preset - 1));
+  }
+  if(!state.start || !state.end){
+    state.preset = 30; state.end = todayUTC(); state.start = addDays(state.end, -29);
+  }
+}
+
+/* ============================ API ============================ */
+function AuthError(msg){ const e = new Error(msg); e.auth = true; return e; }
+
+async function apiGet(path, params, attempt){
+  attempt = attempt || 0;
+  const url = new URL(REGIONS[state.region] + path);
+  for(const k in params){
+    if(params[k] === undefined || params[k] === null) continue;
+    url.searchParams.append(k, params[k]);
+  }
+  const headers = {'Accept':'application/vnd.api+json'};
+  if(/^ITG\./i.test(TOKEN)) headers['x-api-key'] = TOKEN;
+  else headers['Authorization'] = 'Bearer ' + TOKEN;
+
+  let res;
+  try{
+    res = await fetch(url.toString(), {method:'GET', headers:headers, mode:'cors', credentials:'omit'});
+  }catch(err){
+    throw new Error('Network request to ' + url.host + ' failed. Check your connection, or whether a proxy/extension is blocking it.');
+  }
+  if(res.status === 401 || res.status === 403){
+    throw AuthError('IT Glue rejected the token (HTTP ' + res.status + '). Browser JWTs expire after about 2 hours — grab a fresh one from DevTools and paste it again.');
+  }
+  if((res.status === 429 || res.status >= 500) && attempt < 3){
+    await sleep(900 * Math.pow(2, attempt));
+    return apiGet(path, params, attempt + 1);
+  }
+  if(!res.ok){
+    let detail = '';
+    try{
+      const body = await res.json();
+      detail = (body.errors || []).map(e => e.detail || e.title).filter(Boolean).join('; ');
+    }catch(e){}
+    throw new Error('IT Glue API error ' + res.status + (detail ? ': ' + detail : '') + ' (' + path + ')');
+  }
+  return res.json();
+}
+
+async function apiList(path, params){
+  const out = [];
+  let page = 1, totalPages = 1;
+  while(page <= totalPages && page <= 500){
+    const q = Object.assign({}, params, {'page[size]':PAGE_SIZE, 'page[number]':page});
+    const json = await apiGet(path, q);
+    const data = json.data || [];
+    out.push.apply(out, data);
+    const tp = json.meta && json.meta['total-pages'];
+    totalPages = (typeof tp === 'number' && tp > 0) ? tp : (data.length === PAGE_SIZE ? page + 1 : page);
+    page++;
+  }
+  return out;
+}
+
+function normalizeMetric(r){
+  const a = r.attributes || {};
+  return {
+    id: String(r.id),
+    userId: String(a['user-id']),
+    orgId: a['organization-id'] == null ? null : String(a['organization-id']),
+    resourceType: a['resource-type'] || 'Unknown',
+    created: +a.created || 0,
+    viewed:  +a.viewed  || 0,
+    edited:  +a.edited  || 0,
+    deleted: +a.deleted || 0,
+    date: String(a.date || '').slice(0,10)
+  };
+}
+
+async function pool(items, limit, fn){
+  let next = 0;
+  const workers = [];
+  for(let w = 0; w < Math.min(limit, items.length); w++){
+    workers.push((async function(){
+      while(next < items.length){ const i = next++; await fn(items[i], i); }
+    })());
+  }
+  await Promise.all(workers);
+}
+
+/* ============================ status / busy ============================ */
+function setStatus(msg, kind){
+  const el = $('status');
+  if(!msg){ el.classList.remove('show','error'); return; }
+  el.classList.add('show');
+  el.classList.toggle('error', kind === 'error');
+  $('statusText').innerHTML = msg;
+}
+function setProgress(frac){
+  const wrap = $('progressWrap');
+  if(frac == null){ wrap.classList.add('hide'); return; }
+  wrap.classList.remove('hide');
+  $('progressBar').style.width = Math.round(frac * 100) + '%';
+}
+function setBusy(on){
+  BUSY = on;
+  ['connect','refresh','exportCsv','memAll','memNone'].forEach(function(id){ $(id).disabled = on; });
+  $('connect').textContent = on ? 'Loading...' : 'Load data';
+}
+function setTokenPill(){
+  const has = !!TOKEN;
+  $('tokenDot').className = 'dot ' + (has ? 'on' : 'off');
+  $('tokenPillText').textContent = has
+    ? (/^ITG\./i.test(TOKEN) ? 'API key in memory' : 'JWT in memory')
+    : 'No token';
+}
+
+/* ============================ loading ============================ */
+async function fetchAll(){
+  if(BUSY) return;
+  if(!TOKEN){ setStatus('Paste an IT Glue JWT or API key first.', 'error'); $('token').focus(); return; }
+  if(state.start > state.end){ setStatus('The start date is after the end date.', 'error'); return; }
+
+  setBusy(true);
+  setStatus('Loading members...');
+  setProgress(0);
+  try{
+    try{
+      const urows = await apiList('/users', {});
+      USERS = new Map(urows.map(function(r){
+        const a = r.attributes || {};
+        const name = [a['first-name'], a['last-name']].filter(Boolean).join(' ').trim() || a.email || ('User #' + r.id);
+        return [String(r.id), {id:String(r.id), name:name, email:a.email || '', role:a['role-name'] || ''}];
+      }));
+    }catch(err){
+      if(err.auth) throw err;
+      USERS = new Map();   /* names are a nicety; metrics still work without /users */
+    }
+
+    const chunks = chunkRange(state.start, state.end);
+    const collected = [];
+    let done = 0;
+    setStatus('Loading metrics... 0 of ' + chunks.length + ' weekly windows');
+    await pool(chunks, CONCURRENCY, async function(range){
+      const rows = await apiList('/user_metrics', {'filter[date]': range[0] + ',' + range[1]});
+      collected.push.apply(collected, rows);
+      done++;
+      setStatus('Loading metrics... ' + done + ' of ' + chunks.length + ' weekly windows &middot; ' + fmt(collected.length) + ' rows');
+      setProgress(done / chunks.length);
+    });
+
+    const seen = new Set();
+    RAW = [];
+    for(const r of collected){
+      const id = String(r.id);
+      if(seen.has(id)) continue;
+      seen.add(id);
+      const row = normalizeMetric(r);
+      if(row.date >= state.start && row.date <= state.end) RAW.push(row);
+    }
+    LOADED = {start:state.start, end:state.end, region:state.region};
+
+    setProgress(null);
+    setStatus(RAW.length
+      ? 'Loaded ' + fmt(RAW.length) + ' metric rows across ' + chunks.length + ' weekly window' + (chunks.length===1?'':'s') + '.'
+      : 'The API returned no user metrics for this range.', RAW.length ? '' : 'error');
+    if(RAW.length) setTimeout(function(){ setStatus(''); }, 4000);
+
+    rebuildResourceTypes();
+    rebuildDomains();
+    render();
+  }catch(err){
+    setProgress(null);
+    setStatus(esc(err.message), 'error');
+    if(err.auth){ TOKEN = ''; setTokenPill(); $('token').value = ''; $('token').focus(); }
+  }finally{
+    setBusy(false);
+  }
+}
+
+/* ============================ compute ============================ */
+function compute(){
+  const acts = ACTIONS.filter(function(a){ return state.actions[a]; });
+  const excluded = new Set(state.excluded);
+  const rt = state.resourceType;
+
+  const perUser = new Map(), perDay = new Map();
+  function bucket(map, key, seed){
+    let b = map.get(key);
+    if(!b){ b = Object.assign({created:0, viewed:0, edited:0, deleted:0}, seed); map.set(key, b); }
+    return b;
+  }
+  /* Every member the domain admits is tallied, ticked or not: a member's score and rank are
+     properties of the member, so unticking one hides their row without changing their number,
+     their rank, or anyone else's. Only the aggregates below follow the selection. */
+  USERS.forEach(function(u, id){ if(inDomain(id)) bucket(perUser, id, {id:id}); });
+  eachDay(state.start, state.end).forEach(function(d){ bucket(perDay, d, {date:d}); });
+
+  let matched = 0;
+  for(const r of RAW){
+    if(r.date < state.start || r.date > state.end) continue;
+    if(rt !== '__all__' && r.resourceType !== rt) continue;
+    if(!inDomain(r.userId)) continue;
+    const u = bucket(perUser, r.userId, {id:r.userId});
+    for(const a of ACTIONS) u[a] += r[a];
+    /* the daily charts show the selected set, so unticked members stay out of them */
+    if(!excluded.has(r.userId)){
+      const d = bucket(perDay, r.date, {date:r.date});
+      for(const a of ACTIONS) d[a] += r[a];
+      matched++;
+    }
+  }
+
+  const weighted = state.scoring === 'weighted';
+  const pool = Array.from(perUser.values()).map(function(u){
+    const meta = USERS.get(u.id) || {name:'User #' + u.id, email:'', role:''};
+    let score = 0, total = 0;
+    for(const a of acts){ score += weighted ? u[a] * state.weights[a] : u[a]; total += u[a]; }
+    return {id:u.id, name:meta.name, email:meta.email, role:meta.role,
+            created:u.created, viewed:u.viewed, edited:u.edited, deleted:u.deleted,
+            score:score, total:total, selected:!excluded.has(u.id)};
+  });
+
+  /* Rank is assigned over the whole pool, so hiding a member leaves a gap rather than
+     renumbering everyone below them. */
+  const byScore = pool.slice().sort(function(a, b){
+    return (b.score - a.score) || a.name.localeCompare(b.name);
+  });
+  const rankOf = new Map(byScore.map(function(r, i){ return [r.id, i + 1]; }));
+  const poolScore = new Map(pool.map(function(r){ return [r.id, r.score]; }));
+
+  const rows = pool.filter(function(r){ return r.selected; });
+  const dir = state.sortDir;
+  const key = state.sortKey;
+  rows.sort(function(a, b){
+    if(key === 'name') return dir * a.name.localeCompare(b.name);
+    const d = (a[key] - b[key]) * dir;
+    return d !== 0 ? d : a.name.localeCompare(b.name);
+  });
+
+  const days = eachDay(state.start, state.end).map(function(d){ return perDay.get(d); });
+  const totals = {created:0, viewed:0, edited:0, deleted:0, score:0};
+  rows.forEach(function(r){
+    for(const a of ACTIONS) totals[a] += r[a];
+    totals.score += r.score;
+  });
+  const totalSelected = acts.reduce(function(s, a){ return s + totals[a]; }, 0);
+
+  VIEW = {acts:acts, rows:rows, pool:pool, byScore:byScore, rankOf:rankOf, poolScore:poolScore,
+          days:days, totals:totals, totalSelected:totalSelected,
+          matched:matched, weighted:weighted};
+  return VIEW;
+}
+
+/* ============================ render ============================ */
+function render(){
+  const v = compute();
+  renderTiles(v);
+  renderBoard(v);
+  renderTrend(v);
+  renderMembers(v);
+  $('boardSub').textContent = shortDate(state.start) + ' – ' + shortDate(state.end)
+    + ' · ' + (state.resourceType === '__all__' ? 'all resource types' : state.resourceType)
+    + (state.domain === '__all__' ? '' : ' · @' + state.domain)
+    + ' · ' + (v.acts.length ? v.acts.map(function(a){ return LABEL[a].toLowerCase(); }).join(' + ') : 'no actions selected')
+    + (v.weighted ? ' · weighted ' + weightSummary() : '');
+}
+
+function renderTiles(v){
+  const tiles = $('tiles');
+  if(!LOADED){ tiles.classList.add('hide'); return; }
+  tiles.classList.remove('hide');
+  const active = v.rows.filter(function(r){ return r.total > 0; }).length;
+  const top = v.rows.slice().sort(function(a,b){ return b.score - a.score; })[0];
+  const busiest = v.days.slice().sort(function(a,b){
+    const sa = v.acts.reduce(function(s,k){ return s+a[k]; }, 0);
+    const sb = v.acts.reduce(function(s,k){ return s+b[k]; }, 0);
+    return sb - sa;
+  })[0];
+  const busiestTotal = busiest ? v.acts.reduce(function(s,k){ return s + busiest[k]; }, 0) : 0;
+  const perDay = v.days.length ? v.totalSelected / v.days.length : 0;
+
+  const cells = [
+    {k:'Total actions', v:fmt(v.totalSelected), s:v.acts.length ? v.acts.map(function(a){ return LABEL[a]; }).join(' + ') : 'no actions selected'},
+    {k:'Active members', v:fmt(active), s:fmt(v.rows.length) + ' of ' + fmt(v.pool.length) + ' shown'},
+    {k:'Per day', v:fmt(perDay), s:'average over ' + v.days.length + ' days'},
+    {k:v.weighted ? 'Top score' : 'Top performer', v:top && top.score ? fmt(top.score) : '—', s:top && top.score ? top.name : 'no activity in range'},
+    {k:'Busiest day', v:busiestTotal ? fmt(busiestTotal) : '—', s:busiestTotal ? longDate(busiest.date) : 'no activity in range'}
+  ];
+  tiles.innerHTML = cells.map(function(c){
+    return '<div class="card tile"><div class="k">' + esc(c.k) + '</div><div class="v">' + esc(c.v) + '</div><div class="s" title="' + esc(c.s) + '">' + esc(c.s) + '</div></div>';
+  }).join('');
+}
+
+function renderBoard(v){
+  const body = $('boardBody');
+  if(!LOADED){
+    body.innerHTML = '<div class="empty">Paste a token and choose <strong>Load data</strong> to build the scoreboard.</div>';
+    return;
+  }
+  if(!v.acts.length){
+    body.innerHTML = '<div class="empty">Every action is toggled off &mdash; turn at least one of created / viewed / edited / deleted back on.</div>';
+    return;
+  }
+  if(!v.rows.length){
+    body.innerHTML = '<div class="empty">' + (state.domain !== '__all__' && !scopedIds().size
+      ? 'No members have an <strong>@' + esc(state.domain) + '</strong> address. Pick another domain.'
+      : 'No members selected. Tick some names in the <strong>Members</strong> panel.') + '</div>';
+    return;
+  }
+
+  const arrow = function(key){
+    if(state.sortKey !== key) return '';
+    return ' <span class="arrow">' + (state.sortDir < 0 ? '▼' : '▲') + '</span>';
+  };
+  let head = '<tr><th class="rank"></th><th class="l sortable" data-sort="name">Member' + arrow('name') + '</th>';
+  v.acts.forEach(function(a){ head += '<th class="sortable" data-sort="' + a + '">' + LABEL[a] + arrow(a) + '</th>'; });
+  head += '<th class="sortable" data-sort="score" style="text-align:left;padding-left:14px">' + (v.weighted ? 'Weighted score' : 'Score') + arrow('score') + '</th></tr>';
+
+  const max = Math.max.apply(null, v.rows.map(function(r){ return r.score; }).concat([1]));
+
+  const body_rows = v.rows.map(function(r){
+    let tds = '<td class="rank">' + v.rankOf.get(r.id) + '</td>'
+      + '<td class="who"><div class="who-name"><span class="avatar">' + esc(initials(r.name)) + '</span>' + esc(r.name) + '</div>'
+      + (r.email ? '<div class="who-mail">' + esc(r.email) + (r.role ? ' · ' + esc(r.role) : '') + '</div>' : '')
+      + '</td>';
+    v.acts.forEach(function(a){
+      tds += '<td class="num' + (r[a] ? '' : ' zero') + '">' + fmt(r[a]) + '</td>';
+    });
+    const pct = max > 0 ? Math.max(r.score > 0 ? 1.5 : 0, (r.score / max) * 100) : 0;
+    tds += '<td class="barcell"><div class="bar-track">'
+        + '<div class="rail"><div class="bar" style="width:' + pct.toFixed(2) + '%"></div></div>'
+        + '<span class="bar-val">' + fmt(r.score) + '</span></div></td>';
+    return '<tr>' + tds + '</tr>';
+  }).join('');
+
+  body.innerHTML = '<table class="board"><thead>' + head + '</thead><tbody>' + body_rows + '</tbody></table>';
+  Array.prototype.forEach.call(body.querySelectorAll('th.sortable'), function(th){
+    th.addEventListener('click', function(){
+      const key = th.getAttribute('data-sort');
+      if(state.sortKey === key) state.sortDir = -state.sortDir;
+      else { state.sortKey = key; state.sortDir = key === 'name' ? 1 : -1; }
+      save(); render();
+    });
+  });
+}
+
+/* ---- small multiples: one single-hue panel per action, each with its own scale ---- */
+function renderTrend(v){
+  const panel = $('trendPanel');
+  if(!LOADED || !v.acts.length){ panel.classList.add('hide'); return; }
+  panel.classList.remove('hide');
+
+  const specs = [{key:'__total__', title:'Total (' + v.acts.map(function(a){ return LABEL[a].toLowerCase(); }).join(' + ') + ')', wide:true}];
+  v.acts.forEach(function(a){ specs.push({key:a, title:LABEL[a], wide:false}); });
+
+  $('multiples').innerHTML = specs.map(function(s){
+    return '<div class="mchart' + (s.wide ? ' wide' : '') + '" data-key="' + s.key + '">'
+         + '<div class="mh"><span class="mt">' + esc(s.title) + '</span><span class="mv"></span></div>'
+         + '<div class="mbody"></div></div>';
+  }).join('');
+
+  drawAll(v);
+}
+
+function seriesFor(v, key){
+  return v.days.map(function(d){
+    return key === '__total__' ? v.acts.reduce(function(s,a){ return s + d[a]; }, 0) : d[key];
+  });
+}
+
+function drawAll(v){
+  Array.prototype.forEach.call(document.querySelectorAll('#multiples .mchart'), function(el){
+    const key = el.getAttribute('data-key');
+    const vals = seriesFor(v, key);
+    const sum = vals.reduce(function(a,b){ return a+b; }, 0);
+    el.querySelector('.mv').textContent = fmt(sum) + ' total';
+    drawChart(el.querySelector('.mbody'), v.days, vals, key, el.classList.contains('wide'));
+  });
+}
+
+function drawChart(host, days, vals, key, wide){
+  const W = Math.max(160, host.clientWidth || host.parentNode.clientWidth || 240);
+  const H = wide ? 150 : 96;
+  const padL = 32, padR = 4, padT = 8, padB = 18;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const n = vals.length || 1;
+  const maxVal = Math.max.apply(null, vals.concat([0]));
+  const top = niceCeil(maxVal);
+  const y = function(val){ return padT + plotH - (top > 0 ? (val / top) * plotH : 0); };
+
+  const slot = plotW / n;
+  const gap = slot > 7 ? 2 : slot > 3 ? 1 : 0;
+  const bw = Math.max(1, slot - gap);
+
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Daily ' + esc(key === '__total__' ? 'total' : key) + ' counts">';
+  /* recessive solid hairline grid */
+  [0, 0.5, 1].forEach(function(f){
+    const yy = padT + plotH - f * plotH;
+    svg += '<line class="' + (f === 0 ? 'zeroline' : 'gridline') + '" x1="' + padL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yy.toFixed(1) + '"/>';
+  });
+  svg += '<text x="' + (padL - 6) + '" y="' + (padT + 4) + '" text-anchor="end">' + fmt(top) + '</text>';
+  svg += '<text x="' + (padL - 6) + '" y="' + (padT + plotH + 4) + '" text-anchor="end">0</text>';
+
+  /* bars: 4px rounded data-end, anchored to the baseline */
+  const base = padT + plotH;
+  vals.forEach(function(val, i){
+    if(val <= 0) return;
+    const x = padL + i * slot + gap / 2;
+    const yy = y(val);
+    const h = Math.max(1.5, base - yy);
+    const r = Math.min(4, bw / 2, h);
+    svg += '<path d="M' + x.toFixed(2) + ' ' + base + ' V' + (base - h + r).toFixed(2)
+        +  ' Q' + x.toFixed(2) + ' ' + (base - h).toFixed(2) + ' ' + (x + r).toFixed(2) + ' ' + (base - h).toFixed(2)
+        +  ' H' + (x + bw - r).toFixed(2)
+        +  ' Q' + (x + bw).toFixed(2) + ' ' + (base - h).toFixed(2) + ' ' + (x + bw).toFixed(2) + ' ' + (base - h + r).toFixed(2)
+        +  ' V' + base + ' Z" fill="var(--series-1)"/>';
+  });
+
+  /* x labels: first / middle / last, never one per bar */
+  const ticks = wide
+    ? [0, Math.floor(n * 0.25), Math.floor(n * 0.5), Math.floor(n * 0.75), n - 1]
+    : [0, n - 1];
+  Array.from(new Set(ticks)).forEach(function(i){
+    if(i < 0 || i >= n) return;
+    const x = padL + i * slot + slot / 2;
+    const anchor = i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle');
+    const ax = i === 0 ? padL : (i === n - 1 ? W - padR : x);
+    svg += '<text x="' + ax.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="' + anchor + '">' + esc(shortDate(days[i].date)) + '</text>';
+  });
+
+  /* full-height hit targets, wider than the marks */
+  vals.forEach(function(val, i){
+    svg += '<rect class="hitbox" x="' + (padL + i * slot).toFixed(2) + '" y="' + padT + '" width="' + slot.toFixed(2)
+        +  '" height="' + plotH + '" data-i="' + i + '"/>';
+  });
+  svg += '</svg>';
+  host.innerHTML = svg;
+
+  Array.prototype.forEach.call(host.querySelectorAll('.hitbox'), function(box){
+    const i = +box.getAttribute('data-i');
+    box.addEventListener('mouseenter', function(ev){ showTip(ev, days[i], key); });
+    box.addEventListener('mousemove', moveTip);
+    box.addEventListener('mouseleave', hideTip);
+  });
+}
+
+/* ---- tooltip ---- */
+function showTip(ev, day, key){
+  const v = VIEW;
+  let rows;
+  if(key === '__total__'){
+    rows = v.acts.map(function(a){ return [LABEL[a], day[a]]; });
+    rows.push(['Total', v.acts.reduce(function(s,a){ return s + day[a]; }, 0)]);
+  }else{
+    rows = [[LABEL[key], day[key]]];
+  }
+  $('tip').innerHTML = '<div class="tt">' + esc(longDate(day.date)) + '</div>'
+    + rows.map(function(r){ return '<div class="tr"><span>' + esc(r[0]) + '</span><b>' + fmt(r[1]) + '</b></div>'; }).join('');
+  $('tip').classList.add('show');
+  moveTip(ev);
+}
+function moveTip(ev){
+  const t = $('tip');
+  const w = t.offsetWidth, h = t.offsetHeight;
+  let x = ev.clientX + 14, yy = ev.clientY - h - 12;
+  if(x + w > window.innerWidth - 8) x = ev.clientX - w - 14;
+  if(yy < 8) yy = ev.clientY + 18;
+  t.style.left = x + 'px';
+  t.style.top = yy + 'px';
+}
+function hideTip(){ $('tip').classList.remove('show'); }
+
+/* ---- members ---- */
+/* Every member the current domain filter admits — the pool All/None acts on. */
+function scopedIds(){
+  const ids = new Set();
+  USERS.forEach(function(u, id){ if(inDomain(id)) ids.add(id); });
+  RAW.forEach(function(r){ if(inDomain(r.userId)) ids.add(r.userId); });
+  return ids;
+}
+
+function renderMembers(v){
+  const list = $('memList');
+  const excluded = new Set(state.excluded);
+  const ids = scopedIds();
+  if(!ids.size){
+    list.innerHTML = '<div class="empty" style="padding:18px 6px">' + (LOADED
+      ? 'No members with an <strong>@' + esc(state.domain) + '</strong> address.'
+      : 'No members loaded yet.') + '</div>';
+    return;
+  }
+  /* Scores and order come from the pool, not the selection, so ticking a member off leaves
+     their number and their place in this list exactly where they were. */
+  const q = state.memSearch.trim().toLowerCase();
+  const entries = Array.from(ids).map(function(id){
+    const m = USERS.get(id) || {id:id, name:'User #' + id, email:'', role:''};
+    return {id:id, name:m.name, email:m.email, rank:v.rankOf.get(id) || 0,
+            score:v.poolScore.get(id) || 0, on:!excluded.has(id)};
+  }).filter(function(m){
+    return !q || m.name.toLowerCase().indexOf(q) >= 0 || (m.email || '').toLowerCase().indexOf(q) >= 0;
+  }).sort(function(a,b){ return b.score - a.score || a.name.localeCompare(b.name); });
+
+  if(!entries.length){
+    list.innerHTML = '<div class="empty" style="padding:18px 6px">No members match that filter.</div>';
+    return;
+  }
+  list.innerHTML = entries.map(function(m){
+    return '<label class="mrow" data-on="' + m.on + '" data-id="' + esc(m.id) + '">'
+      + '<input type="checkbox"' + (m.on ? ' checked' : '') + '>'
+      + '<span class="mn">' + esc(m.name) + (m.email ? '<small>' + esc(m.email) + '</small>' : '') + '</span>'
+      + '<span class="msc">' + fmt(m.score) + '</span></label>';
+  }).join('');
+
+  Array.prototype.forEach.call(list.querySelectorAll('.mrow input'), function(cb){
+    cb.addEventListener('change', function(){
+      const id = cb.parentNode.getAttribute('data-id');
+      const set = new Set(state.excluded);
+      if(cb.checked) set.delete(id); else set.add(id);
+      state.excluded = Array.from(set);
+      save(); render();
+    });
+  });
+}
+
+/* ============================ CSV ============================ */
+function exportCsv(){
+  if(!VIEW || !VIEW.rows.length){ setStatus('Nothing to export yet.', 'error'); return; }
+  const cols = ['rank','member','email','role'].concat(VIEW.acts, [VIEW.weighted ? 'weighted_score' : 'score']);
+  /* same stable rank the board shows — export the selected members in overall rank order */
+  const ranked = VIEW.byScore.filter(function(r){ return r.selected; });
+  const q = function(s){ s = String(s == null ? '' : s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
+  const lines = [cols.join(',')];
+  ranked.forEach(function(r){
+    lines.push([VIEW.rankOf.get(r.id), q(r.name), q(r.email), q(r.role)].concat(VIEW.acts.map(function(a){ return r[a]; }), [r.score]).join(','));
+  });
+  const meta = '# IT Glue scoreboard,' + state.start + ' to ' + state.end
+    + ',resource type: ' + (state.resourceType === '__all__' ? 'all' : state.resourceType)
+    + ',scoring: ' + state.scoring;
+  const blob = new Blob([meta + '\n' + lines.join('\n') + '\n'], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'itglue-scoreboard-' + state.start + '_' + state.end + '.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+/* ============================ resource types ============================ */
+function rebuildResourceTypes(){
+  const counts = new Map();
+  RAW.forEach(function(r){ counts.set(r.resourceType, (counts.get(r.resourceType) || 0) + 1); });
+  const types = Array.from(counts.keys()).sort(function(a,b){ return a.localeCompare(b); });
+  const sel = $('resourceType');
+  let html = '<option value="__all__">All resource types</option>';
+  types.forEach(function(t){
+    html += '<option value="' + esc(t) + '">' + esc(t) + '</option>';
+  });
+  /* keep a persisted choice selectable even before a load, or when this range has no rows for it */
+  if(state.resourceType !== '__all__' && types.indexOf(state.resourceType) < 0){
+    html += '<option value="' + esc(state.resourceType) + '">' + esc(state.resourceType)
+          + (LOADED ? ' (not in range)' : '') + '</option>';
+  }
+  sel.innerHTML = html;
+  sel.value = state.resourceType;
+}
+
+function rebuildDomains(){
+  const counts = new Map();
+  USERS.forEach(function(u){
+    const d = domainOf(u.email);
+    if(d) counts.set(d, (counts.get(d) || 0) + 1);
+  });
+  /* busiest domain first, so your own tenant is normally the top pick */
+  const domains = Array.from(counts.keys()).sort(function(a, b){
+    return counts.get(b) - counts.get(a) || a.localeCompare(b);
+  });
+  let html = '<option value="__all__">All domains' + (USERS.size ? ' (' + USERS.size + ')' : '') + '</option>';
+  domains.forEach(function(d){
+    html += '<option value="' + esc(d) + '">@' + esc(d) + ' (' + counts.get(d) + ')</option>';
+  });
+  if(state.domain !== '__all__' && domains.indexOf(state.domain) < 0){
+    html += '<option value="' + esc(state.domain) + '">@' + esc(state.domain)
+          + (USERS.size ? ' (0)' : '') + '</option>';
+  }
+  const sel = $('domain');
+  sel.innerHTML = html;
+  sel.value = state.domain;
+}
+
+/* ============================ range changes ============================ */
+function applyRange(){
+  save();
+  if(!LOADED){ render(); return; }
+  const withinLoaded = state.region === LOADED.region && state.start >= LOADED.start && state.end <= LOADED.end;
+  if(withinLoaded){ render(); return; }
+  if(TOKEN){ fetchAll(); return; }
+  setStatus('That range reaches outside the data already loaded. Paste a token and choose <strong>Load data</strong>.', 'error');
+  render();
+}
+function syncDateInputs(){
+  $('startDate').value = state.start;
+  $('endDate').value = state.end;
+  Array.prototype.forEach.call($('presetSeg').querySelectorAll('button'), function(b){
+    b.setAttribute('aria-pressed', String(+b.getAttribute('data-days') === state.preset));
+  });
+}
+
+/* ============================ theme ============================ */
+function applyTheme(){
+  if(state.theme === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', state.theme);
+  Array.prototype.forEach.call($('themeSeg').querySelectorAll('button'), function(b){
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-val') === state.theme));
+  });
+}
+
+/* ============================ settings dialog ============================ */
+function buildWeightFields(){
+  $('wgrid').innerHTML = ACTIONS.map(function(a){
+    return '<label for="w-' + a + '">' + LABEL[a]
+         + '<small>points per ' + LABEL[a].toLowerCase() + ' action</small></label>'
+         /* step/min/max are deliberately unconstrained: native constraint validation would
+            silently refuse to submit the dialog. cleanWeight() clamps on Apply instead. */
+         + '<input type="number" id="w-' + a + '" step="any" inputmode="decimal">';
+  }).join('');
+  ACTIONS.forEach(function(a){
+    $('w-' + a).addEventListener('input', updateWeightPreview);
+  });
+}
+function dialogWeights(){
+  const w = {};
+  ACTIONS.forEach(function(a){ w[a] = cleanWeight($('w-' + a).value, DEFAULT_WEIGHTS[a]); });
+  return w;
+}
+function updateWeightPreview(){
+  const w = dialogWeights();
+  const acts = ACTIONS.filter(function(a){ return state.actions[a]; });
+  const parts = acts.map(function(a){ return LABEL[a].toLowerCase() + ' × ' + w[a]; });
+  const skipped = ACTIONS.filter(function(a){ return !state.actions[a]; });
+  $('wPreview').innerHTML = 'score = ' + (parts.length ? esc(parts.join('  +  ')) : '0')
+    + (skipped.length ? '<br><span style="opacity:.75">not counted: ' + skipped.map(function(a){ return LABEL[a].toLowerCase(); }).join(', ') + '</span>' : '');
+}
+function openSettings(){
+  ACTIONS.forEach(function(a){ $('w-' + a).value = state.weights[a]; });
+  updateWeightPreview();
+  const dlg = $('settings');
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
+}
+function syncScoringUi(){
+  $('weightedBtn').title = 'Weighted score — ' + weightSummary()
+    + (weightsAreDefault() ? ' (IT Glue defaults)' : ' (custom)');
+  $('openSettings').innerHTML = '⚙ Weights' + (weightsAreDefault() ? '' : ' *');
+  $('openSettings').title = weightsAreDefault()
+    ? 'Adjust the score weights (currently IT Glue defaults)'
+    : 'Adjust the score weights (currently customised)';
+  Array.prototype.forEach.call($('scoringSeg').querySelectorAll('button'), function(b){
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-scoring') === state.scoring));
+  });
+}
+
+/* ============================ wiring ============================ */
+function buildActionChecks(){
+  $('actionChecks').innerHTML = ACTIONS.map(function(a){
+    return '<label class="chk" data-on="' + !!state.actions[a] + '" data-act="' + a + '">'
+      + '<input type="checkbox"' + (state.actions[a] ? ' checked' : '') + '>' + LABEL[a] + '</label>';
+  }).join('');
+  Array.prototype.forEach.call($('actionChecks').querySelectorAll('input'), function(cb){
+    cb.addEventListener('change', function(){
+      const wrap = cb.parentNode;
+      const a = wrap.getAttribute('data-act');
+      state.actions[a] = cb.checked;
+      wrap.setAttribute('data-on', String(cb.checked));
+      syncScoringUi(); save(); render();
+    });
+  });
+}
+
+function init(){
+  restore();
+  applyTheme();
+  buildActionChecks();
+  syncDateInputs();
+  $('region').value = state.region;
+  rebuildResourceTypes();
+  rebuildDomains();
+  buildWeightFields();
+  syncScoringUi();
+  setTokenPill();
+
+  $('token').addEventListener('input', function(){
+    TOKEN = $('token').value.trim().replace(/^Bearer\s+/i, '');
+    setTokenPill();
+  });
+  $('token').addEventListener('keydown', function(e){ if(e.key === 'Enter') fetchAll(); });
+  $('connect').addEventListener('click', fetchAll);
+  $('refresh').addEventListener('click', fetchAll);
+  $('forget').addEventListener('click', function(){
+    TOKEN = ''; $('token').value = ''; setTokenPill();
+    setStatus('Token cleared from memory.');
+    setTimeout(function(){ setStatus(''); }, 2500);
+  });
+  $('exportCsv').addEventListener('click', exportCsv);
+
+  $('region').addEventListener('change', function(){
+    state.region = $('region').value;
+    LOADED = null; RAW = []; USERS = new Map();
+    rebuildResourceTypes(); rebuildDomains();
+    save(); render();
+    if(TOKEN) fetchAll();
+  });
+
+  Array.prototype.forEach.call($('presetSeg').querySelectorAll('button'), function(b){
+    b.addEventListener('click', function(){
+      state.preset = +b.getAttribute('data-days');
+      state.end = todayUTC();
+      state.start = addDays(state.end, -(state.preset - 1));
+      syncDateInputs();
+      applyRange();
+    });
+  });
+  ['startDate','endDate'].forEach(function(id){
+    $(id).addEventListener('change', function(){
+      const s = $('startDate').value, e = $('endDate').value;
+      if(!s || !e) return;
+      state.start = s; state.end = e; state.preset = 0;
+      syncDateInputs();
+      applyRange();
+    });
+  });
+
+  $('resourceType').addEventListener('change', function(){
+    state.resourceType = $('resourceType').value;
+    save(); render();
+  });
+  $('domain').addEventListener('change', function(){
+    state.domain = $('domain').value;
+    save(); render();
+  });
+  Array.prototype.forEach.call($('scoringSeg').querySelectorAll('button'), function(b){
+    b.addEventListener('click', function(){
+      state.scoring = b.getAttribute('data-scoring');
+      syncScoringUi(); save(); render();
+    });
+  });
+
+  $('openSettings').addEventListener('click', openSettings);
+  $('wReset').addEventListener('click', function(){
+    ACTIONS.forEach(function(a){ $('w-' + a).value = DEFAULT_WEIGHTS[a]; });
+    updateWeightPreview();
+  });
+  $('settings').addEventListener('close', function(){
+    if($('settings').returnValue !== 'apply') return;
+    state.weights = dialogWeights();
+    /* applying weights implies you want to see them, so switch the board into weighted mode */
+    state.scoring = 'weighted';
+    syncScoringUi(); save(); render();
+  });
+  Array.prototype.forEach.call($('themeSeg').querySelectorAll('button'), function(b){
+    b.addEventListener('click', function(){
+      state.theme = b.getAttribute('data-theme-val');
+      applyTheme(); save();
+      if(VIEW) drawAll(VIEW);
+    });
+  });
+
+  $('memSearch').addEventListener('input', function(){
+    state.memSearch = $('memSearch').value;
+    if(VIEW) renderMembers(VIEW);
+  });
+  /* All/None act on the domain-scoped pool, so they never disturb members the filter hides. */
+  $('memAll').addEventListener('click', function(){
+    const scoped = scopedIds();
+    state.excluded = state.excluded.filter(function(id){ return !scoped.has(id); });
+    save(); render();
+  });
+  $('memNone').addEventListener('click', function(){
+    const set = new Set(state.excluded);
+    scopedIds().forEach(function(id){ set.add(id); });
+    state.excluded = Array.from(set);
+    save(); render();
+  });
+
+  let rt;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt);
+    rt = setTimeout(function(){ if(VIEW && LOADED) drawAll(VIEW); }, 140);
+  });
+
+  render();
+  $('token').focus();
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+})();
+</script>
+</body>
+</html>
