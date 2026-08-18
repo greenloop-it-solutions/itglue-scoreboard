@@ -1,10 +1,8 @@
 # IT Glue Engagement Scoreboard
 
-**A better version of IT Glue's built-in Engagement screen.**
+**An enhanced version of IT Glue's built-in Engagement screen.**
 
-IT Glue's Engagement feature ranks your team by a reputation score, but that score is cumulative for the entire life of the account and built on fixed point values. You can't ask it "who documented the most *last month*", or "who's actually writing documents rather than just reading them", or "show me my own staff and not the client logins".
-
-This does. Same underlying data — IT Glue's own user metrics — with a date range, filters, weights you control, and a CSV export.
+Engagement ranks your team on a blended reputation score over a fixed set of periods — 30 days, 60 days, or all time. This takes the same underlying metrics and makes them answerable: any date range you like, scoped to a resource type, broken out per action, limited to the people you care about, and weighted however you want.
 
 No build step, no server, no dependencies, no stored secrets. Download one `.html` file, open it in a browser, paste a token.
 
@@ -12,22 +10,16 @@ No build step, no server, no dependencies, no stored secrets. Download one `.htm
 
 <sub>All names and data shown are fictional.</sub>
 
-## Compared to built-in Engagement
+## What it adds
 
-|  | IT Glue Engagement | This scoreboard |
-|---|---|---|
-| **Time period** | All-time, for as long as the account has existed | Any range — 7 / 30 / 90-day presets or explicit dates |
-| **Scoring** | Fixed: created ×10, updated ×5, viewed ×1 | The same values by default, fully editable — including negative weights |
-| **Actions** | Rolled into one reputation number | Created / viewed / edited / deleted broken out as columns, each independently toggleable |
-| **Resource type** | Not broken out | Filter to `Document`, `Configuration`, `Password`, or any type your tenant returns |
-| **People** | Everyone with a login | Per-member checkboxes, plus a one-click email-domain filter to drop client and vendor accounts |
-| **Trend** | — | Daily activity charts per action |
-| **Export** | — | CSV of the current view |
-| **Freshness** | Recalculated hourly | Live, on every load |
+- **Any date range** — 7 / 30 / 90-day presets, or pick explicit start and end dates.
+- **Scope to a resource type** — rank on `Document` activity alone, or `Configuration`, `Password`, or any type your tenant returns.
+- **Per-action detail** — created, viewed, edited, and deleted as separate columns, each independently counted or ignored, rather than a single blended number.
+- **Choose who's in it** — per-member checkboxes and a one-click email-domain filter, so client and vendor logins don't dilute a view of your own team.
+- **Your own weights** — start from IT Glue's created ×10 / edited ×5 / viewed ×1 and change them.
+- **Daily trend charts** per action, and **CSV export** of whatever the current view shows.
 
-<sub>Engagement's behaviour above reflects the reputation model described in IT Glue's API documentation.</sub>
-
-Because the scores here are derived from the raw metrics rather than read from the reputation field, a scoreboard filtered to "documents created in the last 30 days" is a genuinely different measure to the all-time reputation number — the two aren't expected to match, and shouldn't.
+Scores here are computed from the raw metrics over the range and weights you choose, so they're a different measure to Engagement's reputation number and won't tie out against it.
 
 ## Quick start
 
@@ -57,7 +49,6 @@ JWTs expire after roughly two hours. When calls start failing you'll be told to 
 - **The token is never stored.** It lives in a JavaScript variable in the open tab — not `localStorage`, not `sessionStorage`, not a cookie, not the URL. Reloading the page clears it, and there's a **Forget token** button.
 - **Nothing is sent anywhere except IT Glue.** The page has no analytics, no CDN, no external fonts, no telemetry. The only hosts it contacts are `api.itglue.com`, `api.eu.itglue.com`, and `api.au.itglue.com`, and it only ever issues `GET` requests — it cannot modify anything in IT Glue.
 - **It works from `file://`** because the IT Glue API responds with `Access-Control-Allow-Origin: *` and permits the `Authorization` header on preflight. No proxy is required.
-- **Exported CSVs contain real member names and activity.** `.gitignore` excludes `itglue-scoreboard-*.csv` so they don't get committed by accident.
 
 ## What it does
 
@@ -69,7 +60,7 @@ JWTs expire after roughly two hours. When calls start failing you'll be told to 
 - **Actions counted** — independent created / viewed / edited / deleted toggles.
 - **Members** — per-person checkboxes with a search box, and All / None scoped to the current domain.
 
-**Scoring** — either a raw count of the selected actions, or weighted. Weights default to IT Glue's documented reputation values (created ×10, edited ×5, viewed ×1) and are editable in the **⚙ Weights** dialog. Negative weights are allowed if you want an action to cost points.
+**Scoring** — either a raw count of the selected actions, or weighted. Weights default to IT Glue's reputation values (created ×10, edited ×5, viewed ×1) and are editable in the **⚙ Weights** dialog; decimals are accepted.
 
 **A member's score and rank are properties of the member**, not of the current selection. Unticking someone hides their row without changing their number, their rank, or anyone else's — so ranks keep their gaps (`1, 3, 5`) rather than silently renumbering. Aggregates like the totals and the charts do follow the selection, since that's the point of the checkbox.
 

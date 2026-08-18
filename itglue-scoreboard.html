@@ -380,7 +380,7 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--border);color
 <dialog id="settings" aria-labelledby="settingsTitle">
   <form method="dialog" class="dlg">
     <h2 id="settingsTitle">Score weighting</h2>
-    <p class="lead">Points awarded per action when <strong>Weighted</strong> scoring is on. Only the actions you have ticked in <strong>Actions counted</strong> contribute. Negative values are allowed if you want an action to cost points.</p>
+    <p class="lead">Points awarded per action when <strong>Weighted</strong> scoring is on. Only the actions you have ticked in <strong>Actions counted</strong> contribute. Decimals are fine.</p>
     <div class="wgrid" id="wgrid"></div>
     <div id="wPreview"></div>
     <menu>
@@ -404,7 +404,7 @@ const ACTIONS = ['created','viewed','edited','deleted'];
 const LABEL   = {created:'Created', viewed:'Viewed', edited:'Edited', deleted:'Deleted'};
 /* IT Glue's documented reputation weights (created 10, updated 5, viewed 1); editable in Settings. */
 const DEFAULT_WEIGHTS = {created:10, viewed:1, edited:5, deleted:0};
-const W_MIN = -1000, W_MAX = 1000;
+const W_MIN = 0, W_MAX = 1000;
 const STORE_KEY = 'itg-scoreboard-v1';
 const PAGE_SIZE = 1000;
 const CHUNK_DAYS = 7;      /* the API rejects filter[date] ranges longer than a week */
