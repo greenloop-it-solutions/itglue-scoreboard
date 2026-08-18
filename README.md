@@ -1,12 +1,33 @@
-# IT Glue Activity Scoreboard
+# IT Glue Engagement Scoreboard
 
-A single-file HTML scoreboard for [IT Glue](https://www.itglue.com/) user metrics — who created, viewed, edited, and deleted what, over any date range.
+**A better version of IT Glue's built-in Engagement screen.**
+
+IT Glue's Engagement feature ranks your team by a reputation score, but that score is cumulative for the entire life of the account and built on fixed point values. You can't ask it "who documented the most *last month*", or "who's actually writing documents rather than just reading them", or "show me my own staff and not the client logins".
+
+This does. Same underlying data — IT Glue's own user metrics — with a date range, filters, weights you control, and a CSV export.
 
 No build step, no server, no dependencies, no stored secrets. Download one `.html` file, open it in a browser, paste a token.
 
 ![The scoreboard, showing filters, stat tiles, a ranked leaderboard, and daily activity charts](docs/screenshot.png)
 
 <sub>All names and data shown are fictional.</sub>
+
+## Compared to built-in Engagement
+
+|  | IT Glue Engagement | This scoreboard |
+|---|---|---|
+| **Time period** | All-time, for as long as the account has existed | Any range — 7 / 30 / 90-day presets or explicit dates |
+| **Scoring** | Fixed: created ×10, updated ×5, viewed ×1 | The same values by default, fully editable — including negative weights |
+| **Actions** | Rolled into one reputation number | Created / viewed / edited / deleted broken out as columns, each independently toggleable |
+| **Resource type** | Not broken out | Filter to `Document`, `Configuration`, `Password`, or any type your tenant returns |
+| **People** | Everyone with a login | Per-member checkboxes, plus a one-click email-domain filter to drop client and vendor accounts |
+| **Trend** | — | Daily activity charts per action |
+| **Export** | — | CSV of the current view |
+| **Freshness** | Recalculated hourly | Live, on every load |
+
+<sub>Engagement's behaviour above reflects the reputation model described in IT Glue's API documentation.</sub>
+
+Because the scores here are derived from the raw metrics rather than read from the reputation field, a scoreboard filtered to "documents created in the last 30 days" is a genuinely different measure to the all-time reputation number — the two aren't expected to match, and shouldn't.
 
 ## Quick start
 
@@ -94,9 +115,12 @@ Any current version of Chrome, Edge, Firefox, or Safari. The page uses `<dialog>
 
 ## Credits
 
-- [IT Glue API documentation](https://api.itglue.com/developer/) — the `user_metrics` and `users` resources.
-- The JWT-as-credential approach mirrors [`wyre-technology/itglue-mcp`](https://github.com/wyre-technology/itglue-mcp), which uses the same `Authorization: Bearer` fallback against the same API.
+Built on the `user_metrics` and `users` resources of the [IT Glue API](https://api.itglue.com/developer/) — the same metrics that feed IT Glue's own Engagement reputation scores.
 
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+<sub>An independent tool. Not affiliated with, endorsed by, or supported by IT Glue or Kaseya. "IT Glue" is a trademark of its respective owner.</sub>
